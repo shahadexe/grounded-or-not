@@ -22,3 +22,7 @@ The held-out demo counts a **missed hallucination** when the checker says `SUPPO
 Shahad approved the revised plan. Codex wrote the three core labels and the initial boundary, evidence, and number tests before writing the checker. The first test run failed because the package did not exist yet. The implemented core passed all three examples.
 
 Two additional tests checked what happens when the answer keeps the same number but changes the commitment. The checker now flags a reversed price threshold as a contradiction and an exact date in place of a deadline as partial. Both tests failed before the fix and passed afterward. The core labels stayed the same.
+
+The core was committed after Shahad supplied the local Git identity. Codex added the stretch example labels, verified that the omission and off-topic tests failed before their implementation, and then committed those features and four expected failures. All seven examples passed.
+
+After freezing the matcher at commit `e357f1a`, Codex wrote and labeled three fresh answers. The demo applied Shahad's two error counts. It missed a reversal of the fee and refund, flagged a valid payment paraphrase, and caught a wrong reporting deadline. The matcher was left as measured. The README records the actual runs and limitations.

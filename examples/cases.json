@@ -96,5 +96,40 @@
         "summary": "PARTIALLY_GROUNDED"
       }
     }
+  ],
+  "held_out": [
+    {
+      "id": "fee_role_reversal",
+      "description": "Swaps what is deducted and what it is deducted from",
+      "answer": "For orders under $50, the refund is deducted from the $6.95 return shipping fee.",
+      "expected": {
+        "verdicts": [
+          "CONTRADICTED"
+        ],
+        "summary": "UNGROUNDED"
+      }
+    },
+    {
+      "id": "payment_paraphrase",
+      "description": "Restates original payment method without the policy wording",
+      "answer": "Your money goes back the same way you paid.",
+      "expected": {
+        "verdicts": [
+          "SUPPORTED"
+        ],
+        "summary": "GROUNDED"
+      }
+    },
+    {
+      "id": "damage_deadline",
+      "description": "Keeps the policy wording but changes the reporting deadline",
+      "answer": "Damaged or defective items must be reported within 72 hours of delivery.",
+      "expected": {
+        "verdicts": [
+          "CONTRADICTED"
+        ],
+        "summary": "UNGROUNDED"
+      }
+    }
   ]
 }
