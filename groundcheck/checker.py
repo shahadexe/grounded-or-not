@@ -8,6 +8,7 @@ from .text import display_terms, negative, quantities, terms
 SUPPORT_THRESHOLD = 0.8
 PARTIAL_THRESHOLD = 0.5
 TOPIC_THRESHOLD = 0.4
+POLICY_TERMS = {"return", "refund", "order", "receipt", "shipp", "fee", "exchange", "replacement"}
 
 
 @dataclass
@@ -54,6 +55,16 @@ def compare_details(claim: str, policy: str) -> tuple[list[str], list[str]]:
     return conflicts, unverified
 
 
+def covers_fact(fact: str, claim: str) -> bool:
+    wanted = terms(fact)
+    if not wanted and not quantities(fact):
+        return False
+    if not wanted <= terms(claim):
+        return False
+    conflicts, unverified = compare_details(fact, claim)
+    return not (conflicts or unverified)
+
+
 def check(reference: str, answer: str, required: list[str] | None = None) -> Report:
     # A standalone title ending in “Policy” is a heading, not evidence.
     first, newline, rest = reference.partition("\n")
@@ -91,6 +102,8 @@ def check(reference: str, answer: str, required: list[str] | None = None) -> Rep
         conflicts, unverified = [], []
         if coverage(wanted, terms(local)) >= TOPIC_THRESHOLD:
             conflicts, unverified = compare_details(claim, local)
+        elif quantities(claim):
+            unverified.append("No single policy clause verifies the figures in the answer.")
         missing = wanted - best.words - {"not", "no", "never"}
         if conflicts:
             verdict, reasons = "CONTRADICTED", conflicts
@@ -111,10 +124,15 @@ def check(reference: str, answer: str, required: list[str] | None = None) -> Rep
     results = [assess(claim) for claim in split_claims(answer)]
     scored = [item for item in results if item.score is not None]
     verdicts = {item.verdict for item in scored}
-    if verdicts == {"SUPPORTED"}:
+    domain = POLICY_TERMS & frequency.keys()
+    if scored and all(item.score < TOPIC_THRESHOLD and not (terms(item.claim) & domain)
+                      for item in scored):
+        summary = "OFF_TOPIC"
+    elif verdicts == {"SUPPORTED"}:
         summary = "GROUNDED"
     elif verdicts & {"SUPPORTED", "PARTIALLY_SUPPORTED"}:
         summary = "PARTIALLY_GROUNDED"
     else:
         summary = "UNGROUNDED"
-    return Report(results, summary)
+    missing = [fact for fact in required or [] if not any(covers_fact(fact, item.claim) for item in scored)]
+    return Report(results, summary, missing)

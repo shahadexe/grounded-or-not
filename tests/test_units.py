@@ -66,6 +66,13 @@ class QuantityTests(unittest.TestCase):
         result = check("Clearance items cannot be returned.", "Clearance items can be returned.").claims[0]
         self.assertEqual(result.verdict, "CONTRADICTED")
 
+    def test_required_fee_needs_the_right_amount(self):
+        policy = "A $75 pickup fee applies."
+        for amount, missing in [(75, []), (50, [policy])]:
+            with self.subTest(amount=amount):
+                answer = f"A ${amount} pickup fee applies."
+                self.assertEqual(check(policy, answer, [policy]).missing_required, missing)
+
     def test_same_number_can_change_the_commitment(self):
         cases = [
             ("Return shipping is free on orders over $50.",

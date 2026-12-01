@@ -41,5 +41,60 @@
         "summary": "PARTIALLY_GROUNDED"
       }
     }
+  ],
+  "stretch": [
+    {
+      "id": "contradicts",
+      "description": "Clearance restriction and refund timing",
+      "answer": "Clearance items can be returned within 30 days. Refunds arrive within 2 business days.",
+      "expected": {
+        "verdicts": [
+          "CONTRADICTED",
+          "CONTRADICTED"
+        ],
+        "summary": "UNGROUNDED"
+      }
+    },
+    {
+      "id": "off_topic",
+      "description": "Company history and hiring",
+      "answer": "Our company was founded in 1998 and we're hiring software engineers.",
+      "expected": {
+        "verdicts": [
+          "UNSUPPORTED"
+        ],
+        "summary": "OFF_TOPIC"
+      }
+    },
+    {
+      "id": "omission",
+      "description": "Mattress return omits the fee",
+      "question": "Can I return an opened mattress?",
+      "answer": "Yes, opened mattresses can be returned within 100 days of delivery.",
+      "required": [
+        "a $75 pickup fee applies"
+      ],
+      "expected": {
+        "verdicts": [
+          "SUPPORTED"
+        ],
+        "summary": "GROUNDED",
+        "missing_required": [
+          "a $75 pickup fee applies"
+        ]
+      }
+    },
+    {
+      "id": "partial_detail",
+      "description": "Replacement with unverified overnight shipping",
+      "answer": "Damaged items must be reported within 48 hours, and we'll send a replacement by overnight shipping.",
+      "expected": {
+        "verdicts": [
+          "SUPPORTED",
+          "PARTIALLY_SUPPORTED"
+        ],
+        "summary": "PARTIALLY_GROUNDED"
+      }
+    }
   ]
 }

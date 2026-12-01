@@ -5,7 +5,7 @@ from decimal import Decimal
 STOPWORDS = set("""
 a an the i we you your our their they it its to for of in on at by after is are
 was were be been will may can could should must do does and or as with from
-this that within between than more also yes got every e g how some get
+this that within between than more also yes got e g how some get
 for please e.g. i.e. etc. customer
 """.split())
 
