@@ -1,10 +1,32 @@
 import argparse
 import json
+from itertools import zip_longest
 from pathlib import Path
 
 from . import check
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+FLAGGED = {"PARTIALLY_SUPPORTED", "UNSUPPORTED", "CONTRADICTED"}
+
+
+def held_out_demo(policy: str, cases: list[dict]) -> None:
+    missed = flagged = other = 0
+    print("\nHeld-out cases (evaluation only)")
+    for case in cases:
+        report = check(policy, case["answer"])
+        expected = case["expected"]
+        actual = [claim.verdict for claim in report.claims]
+        for want, got in zip_longest(expected["verdicts"], actual):
+            if want in FLAGGED and got == "SUPPORTED":
+                missed += 1
+            elif want == "SUPPORTED" and got in FLAGGED:
+                flagged += 1
+            elif want != got:
+                other += 1
+        print(f"{case['id']} | Expected: {', '.join(expected['verdicts'])} / {expected['summary']}")
+        print(report)
+    print(f"Missed hallucinations: {missed} | Flagged fine claims: {flagged} | "
+          f"Other claim verdict mismatches: {other}")
 
 
 def demo() -> int:
@@ -25,6 +47,8 @@ def demo() -> int:
             if not passed:
                 print(f"Expected claim verdicts: {', '.join(expected['verdicts'])}")
             print(report)
+    if cases.get("held_out"):
+        held_out_demo(policy, cases["held_out"])
     return int(failed)
 
 
