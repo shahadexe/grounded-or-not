@@ -2,6 +2,8 @@
 
 Check each claim in a support answer against a policy and see the evidence behind the verdict.
 
+**Design and review · Shahad Shahul** ([shahadexe](https://github.com/shahadexe)) · [The four decisions I asked for](WORKFLOW.md#my-design-review)
+
 ## Quickstart
 
 Python 3.10+, no dependencies. Run from the repository root.
@@ -20,11 +22,19 @@ python -m groundcheck --reference examples/policy.txt --answer "Refunds arrive i
 
 Use `--answer-file` to read a UTF-8 answer from a file, `--required "fact one" "fact two"` to check omissions, and `--json` for scores and evidence indices. With `--strict`, an unsupported or contradicted claim exits with status 1.
 
-## About me
+## Why I built this
 
 I'm Shahad. I build AI workflows at a branding and digital marketing agency for home-service businesses. A lot of my work is getting things like reporting, creative production, and ad data into a workflow that someone else can run and trust.
 
 What drew me to this brief was the support problem. A customer who hears “two days” plans around two days. If the policy says five to seven business days, someone on the support team has to explain why the promise changed. I wanted the checker to give that person the exact line to look up.
+
+## How I used Codex
+
+I supplied the brief and reviewed the plan before implementation. Codex proposed finding evidence through word overlap. My first question was what happens when the checker is wrong. An agent can spend ten seconds checking a flag. A customer who gets a made-up refund promise may plan around it.
+
+I asked for borderline claims to be flagged, dedicated tests for fees and deadlines, and a check against joining two unrelated policy sentences. I also asked for reasons and policy quotes in the agent's view. Codex implemented the revised plan and ran the evaluation.
+
+The refund window shows why I pushed on numbers. The policy gives five to seven business days. Promising two contradicts it. Promising six still deserves review because the policy never guarantees that particular day. The [number tests](tests/test_units.py) exercise both cases.
 
 ## How it works
 
@@ -166,18 +176,11 @@ Missed hallucinations: 1 | Flagged fine claims: 1 | Other claim verdict mismatch
 
 I'd put the check between the draft and the send button. I'd hold contradicted answers for an agent to review, show a lighter “check this” flag for unsupported details, and log the agent's decision. That would give me real examples of what the checker misses and what wastes an agent's time.
 
-## How I used Codex
-
-- Codex proposed scoring policy sentences and adjacent pairs by word overlap, then checking the best match for conflicts.
-- I pushed back on giving the checker the benefit of the doubt. An agent can check a flag quickly. A customer can make plans around a promise we never meant to make. I asked for stronger number checks, tighter rules for paired evidence, and output a support lead could act on.
-- We capped support from paired sentences at partial, flagged narrower promises inside policy ranges, moved scores to JSON, and counted both kinds of held-out errors.
-- I still wouldn't treat `SUPPORTED` as a green light to send. The held-out case that swaps a fee and a refund got through because the words and numbers all matched.
-
 ## Decisions log
 
 - The example labels and proposed thresholds stayed the same.
 - The off-topic rule considers policy vocabulary as well as coverage. This keeps invented order perks `UNGROUNDED` even when overlap is low.
-- I kept “every” as a content term because it broadens the scope of a promise.
+- The matcher keeps “every” as a content term because it broadens the scope of a promise.
 - The core answers were reworded during final review. Two initial rewrites exposed paraphrases the checker missed. The final wording preserves the original facts and labels, and the matcher stayed frozen.
 - A specific promise inside a policy range is partial. An exact number within that range is plausible, but the policy does not make that promise.
 - The stricter support rule and paired evidence cap came from Shahad's review. See [WORKFLOW.md](WORKFLOW.md).

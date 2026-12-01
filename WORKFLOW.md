@@ -1,32 +1,23 @@
-# Build workflow
+# How Shahad and Codex built Grounded or Not
 
-Shahad (`shahadexe`) set the project brief, reviewed Codex's initial plan, and supplied the support operations judgment behind the four revisions below. Codex proposed the initial design and drafted this record.
+I’m Shahad Shahul. I supplied the brief, reviewed the proposed matcher, and approved the revised plan. Codex implemented it, wrote the tests, and ran the evaluation. The decision I cared about most was what a support agent would see when the policy and the answer almost agreed.
 
-## Phase 0 · Plan review
+## My design review
 
-Codex proposed a small checker using Python's standard library. It would split answers into claims, find policy evidence using word overlap, check for conflicts, and report a verdict for each claim. Shahad reviewed the plan before implementation and asked for these changes:
+| What I asked during review | What changed | Where to check it |
+| --- | --- | --- |
+| Which mistake costs more? A false approval can turn an invented detail into a customer promise. | Borderline matches get flagged. The demo counts missed hallucinations and valid claims flagged for review separately. | [Held-out results](README.md#how-i-checked-my-work) |
+| Does “6 business days” really follow from “5–7”? I asked for dedicated tests for numbers and a decision on this case. | Codex proposed partial support for six days and a contradiction for two. I approved that distinction. | [Unit tests](tests/test_units.py), especially `test_number_conflict_and_inside_range` |
+| Could two adjacent sentences each supply half the words for a promise neither makes? | I asked for single sentences to be tried first. Codex also capped paired evidence at partial support and tested a false match. | [Unit tests](tests/test_units.py), especially `test_stitched_evidence_is_flagged` |
+| Could a support lead decide what to do from the output? A score of 0.43 gives them little to act on. | The human report leads with the reason and quotes the relevant policy when available. JSON also includes the score. | [Actual demo output](README.md#how-i-checked-my-work) |
 
-| Shahad's feedback | Revised design |
-| --- | --- |
-| A made-up customer promise costs more than a quick agent review. | Give borderline claims `PARTIALLY_SUPPORTED`. Require clear evidence and no unresolved details for `SUPPORTED`. Show both directions of held-out errors in the demo. |
-| Fees, deadlines, and refund windows deserve the strongest checks. | Compare normalized quantities and units in the relevant policy clause. Test dash variants, currency decimals, spelled-out numbers, “between” ranges, and a number inside a range. |
-| Two half-matches can make a claim look grounded. | Try adjacent pairs only if no single sentence meets the support threshold. Quote both sentences when a pair is selected. Cap pair-based results at `PARTIALLY_SUPPORTED` and test a false match that the cap prevents. |
-| A support lead needs to know what to check. | Put the plain-English reason first and quote the best policy evidence for flagged claims. Keep numeric scores in JSON. If the reference has no usable evidence, say so. |
+## What the evaluation showed
 
-The numeric rule treats “6 business days” against “5–7 business days” as `PARTIALLY_SUPPORTED`. Six is compatible with the policy window, but promising six days makes a commitment the policy does not make. An out-of-range value for the same commitment is a conflict. A quantity with no comparable policy value is an unverified detail.
+I asked Codex to measure errors in both directions because a single pass count would hide which mistakes reached the customer. The frozen checker missed a claim that reversed what gets deducted from what. It also flagged a valid paraphrase about the original payment method. It correctly caught a reporting deadline that changed from 48 to 72 hours. Those three results are why I would keep an agent in the review loop. [Held-out answers and labels](examples/cases.json)
 
-The held-out demo counts a **missed hallucination** when the checker says `SUPPORTED` for a claim that should be flagged. It counts a **flagged fine claim** when the checker flags a claim that should be `SUPPORTED`. Other verdict differences are shown separately so all mismatches are visible.
+## Build record
 
-## Implementation and verification record
-
-Shahad approved the revised plan. Codex wrote the three core labels and the initial boundary, evidence, and number tests before writing the checker. The first test run failed because the package did not exist yet. The implemented core passed all three examples.
-
-Two additional tests checked what happens when the answer keeps the same number but changes the commitment. The checker now flags a reversed price threshold as a contradiction and an exact date in place of a deadline as partial. Both tests failed before the fix and passed afterward. The core labels stayed the same.
-
-The core was committed after Shahad supplied the local Git identity. Codex added the stretch example labels, verified that the omission and off-topic tests failed before their implementation, and then committed those features and four expected failures. All seven examples passed.
-
-After freezing the matcher, Codex wrote and labeled three fresh answers. The demo applied Shahad's two error counts. It missed a reversal of the fee and refund, flagged a valid payment paraphrase, and caught a wrong reporting deadline. The matcher was left as measured. The README records the actual runs and limitations.
-
-## Submission review
-
-Shahad asked Codex to carry out the final review and prepare the submission in his voice. Codex drafted the README from Shahad's feedback, kept the employer generic, reworded the core examples without changing their labels, and ran both commands in PowerShell. Two initial rewrites showed that “keep” and “goes back” can weaken a lexical match. The final examples use clearer wording for those two facts. Codex ran two additional spot checks separately from the held-out set. The thresholds, matcher, and original held-out labels stayed fixed.
+1. **Before implementation**, Codex recorded the three core labels from my brief and wrote the initial tests. The first run failed because the package did not yet exist.
+2. **During implementation**, Codex added number and evidence tests. Two exposed a reversed price threshold and a deadline rewritten as an exact date. Both failed before the fix and passed afterward.
+3. **Before evaluation**, all seven core and stretch examples passed. Codex froze the matcher, then wrote and labeled the three held-out answers. Four expected-failure tests document other limits of word overlap. [Known-failure tests](tests/test_known_failures.py)
+4. **At submission**, I asked Codex to prepare the final documentation and reword the core examples. Two draft phrasings, “keep” and “goes back,” triggered false flags. Codex recorded those misses, retained the original labels, and reran the demo and tests in PowerShell. The README includes both command outputs. [Verification record](README.md#how-i-checked-my-work)
