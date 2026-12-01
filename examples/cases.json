@@ -4,7 +4,7 @@
       "id": "supported",
       "description": "Policy restatement",
       "question": "What's your return policy?",
-      "answer": "You can return most items within 30 days of delivery for a full refund. Items need to be unused and in their original packaging. You'll need a receipt or order number.",
+      "answer": "For a full refund, you can return most items within thirty days of delivery. The items must be unused and in their original packaging. A receipt or order number is required.",
       "expected": {
         "verdicts": [
           "SUPPORTED",
@@ -18,7 +18,7 @@
       "id": "unsupported",
       "description": "Invented perks",
       "question": "Do you offer anything extra?",
-      "answer": "We offer free gift wrapping on every order. We also match any competitor's price.",
+      "answer": "Every order includes free gift wrapping. We match competitor prices, too.",
       "expected": {
         "verdicts": [
           "UNSUPPORTED",
@@ -31,7 +31,7 @@
       "id": "in_between",
       "description": "Correct refund detail, invented label, and pleasantry",
       "question": "How do refunds work?",
-      "answer": "Refunds go back to your original payment method. We'll also email you a prepaid return label. Happy to help!",
+      "answer": "Your refund is issued to the original payment method. We'll email you a prepaid label for the return. Thank you!",
       "expected": {
         "verdicts": [
           "SUPPORTED",

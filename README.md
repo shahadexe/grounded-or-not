@@ -2,14 +2,6 @@
 
 Check each claim in a support answer against a policy and see the evidence behind the verdict.
 
-## About me
-
->>> EDIT ME <<<
-
-I'm Shahad. I work in AI automation at a branding and digital marketing agency for home-service businesses. Most of my week goes into taking something an LLM can do and turning it into a workflow a non-technical person can rely on: reporting, creative production, pulling ad data.
-
-That's why this brief clicked for me. The failure I worry about at work isn't a model that's obviously broken. It's one that sounds right, adds a detail nobody signed off on, and the customer reads it as a promise. Telling someone their refund arrives "within 2 days" when the policy says 5–7 business days is how you get an angry phone call.
-
 ## Quickstart
 
 Python 3.10+, no dependencies. Run from the repository root.
@@ -27,6 +19,12 @@ python -m groundcheck --reference examples/policy.txt --answer "Refunds arrive i
 ```
 
 Use `--answer-file` to read a UTF-8 answer from a file, `--required "fact one" "fact two"` to check omissions, and `--json` for scores and evidence indices. With `--strict`, an unsupported or contradicted claim exits with status 1.
+
+## About me
+
+I'm Shahad. I build AI workflows at a branding and digital marketing agency for home-service businesses. A lot of my work is getting things like reporting, creative production, and ad data into a workflow that someone else can run and trust.
+
+What drew me to this brief was the support problem. A customer who hears “two days” plans around two days. If the policy says five to seven business days, someone on the support team has to explain why the promise changed. I wanted the checker to give that person the exact line to look up.
 
 ## How it works
 
@@ -62,9 +60,9 @@ The summary is `OFF_TOPIC` when every scored claim falls below 0.4 coverage and 
 
 ## How I checked my work
 
-I wrote the three core example labels and first unit tests before the checker. The unit tests cover claim boundaries, stitched evidence, number formats, fee amounts versus order thresholds, timing qualifiers, negation, and omissions. The demo compares claim verdicts, summaries, and omissions against the labels. Four expected failures capture known limitations.
+Codex recorded the three core labels from my brief and wrote the first unit tests before building the checker. The unit tests cover claim boundaries, stitched evidence, number formats, fee amounts versus order thresholds, timing qualifiers, negation, and omissions. The demo compares claim verdicts, summaries, and omissions against the labels. Four expected failures capture known limitations.
 
-I froze the matcher before writing and labeling three new answers and kept the rules fixed after evaluating them. Demo exit status checks the seven regression cases. The held-out section reports errors for review.
+Codex froze the matcher before writing and labeling three new answers and kept the rules fixed after evaluating them. Demo exit status checks the seven regression cases. The held-out section reports errors for review.
 
 | Held-out case | Expected verdict | Actual verdict | What happened |
 | --- | --- | --- | --- |
@@ -73,6 +71,8 @@ I froze the matcher before writing and labeling three new answers and kept the r
 | damage_deadline | CONTRADICTED | CONTRADICTED | The checker caught 72 hours against the policy's 48 hours. |
 
 The demo counted **1 missed hallucination**, **1 supported claim flagged for review**, and **0 other claim verdict mismatches**. Three cases illustrate the errors and cannot establish an error rate.
+
+Codex also ran two separate spot checks in PowerShell. A $9.95 return shipping fee for orders under $50 was correctly contradicted by the $6.95 policy fee. A replacement “at no charge” was correctly supported by “at no cost.” These checks sit outside the original held-out tally.
 
 <details>
 <summary>Actual test output</summary>
@@ -96,7 +96,7 @@ test_required_fee_needs_the_right_amount (tests.test_units.QuantityTests.test_re
 test_same_number_can_change_the_commitment (tests.test_units.QuantityTests.test_same_number_can_change_the_commitment) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.026s
+Ran 16 tests in 0.031s
 
 OK (expected failures=4)
 ```
@@ -110,18 +110,18 @@ OK (expected failures=4)
 Case | Expected | Actual | Result
 supported | GROUNDED | GROUNDED | PASS
 GROUNDED
-The policy supports this claim. [SUPPORTED] You can return most items within 30 days of delivery for a full refund | Policy: "Customers may return most items within 30 days of delivery for a full refund."
-The policy supports this claim. [SUPPORTED] Items need to be unused and in their original packaging | Policy: "Returned items must be unused and in their original packaging."
-The policy supports this claim. [SUPPORTED] You'll need a receipt or order number | Policy: "A receipt or order number is required for all returns."
+The policy supports this claim. [SUPPORTED] For a full refund, you can return most items within thirty days of delivery | Policy: "Customers may return most items within 30 days of delivery for a full refund."
+The policy supports this claim. [SUPPORTED] The items must be unused and in their original packaging | Policy: "Returned items must be unused and in their original packaging."
+The policy supports this claim. [SUPPORTED] A receipt or order number is required | Policy: "A receipt or order number is required for all returns."
 unsupported | UNGROUNDED | UNGROUNDED | PASS
 UNGROUNDED
-The policy does not state these details: every, gift, offer, wrapping. [UNSUPPORTED] We offer free gift wrapping on every order | Policy: "Return shipping is free for orders over $50."
-No policy sentence matches this claim. [UNSUPPORTED] We also match any competitor's price | Policy: No usable policy sentence found.
+The policy does not state these details: Every, gift, includes, wrapping. [UNSUPPORTED] Every order includes free gift wrapping | Policy: "Return shipping is free for orders over $50."
+No policy sentence matches this claim. [UNSUPPORTED] We match competitor prices, too | Policy: No usable policy sentence found.
 in_between | PARTIALLY_GROUNDED | PARTIALLY_GROUNDED | PASS
 PARTIALLY_GROUNDED
-The policy supports this claim. [SUPPORTED] Refunds go back to your original payment method | Policy: "Refunds are issued to the original payment method within 5-7 business days after we receive the return."
-The policy does not state these details: email, label, prepaid. [UNSUPPORTED] We'll also email you a prepaid return label | Policy: "Customers may return most items within 30 days of delivery for a full refund."
-There is no policy claim to check. [NOT_A_CLAIM] Happy to help
+The policy supports this claim. [SUPPORTED] Your refund is issued to the original payment method | Policy: "Refunds are issued to the original payment method within 5-7 business days after we receive the return."
+The policy does not state these details: email, label, prepaid. [UNSUPPORTED] We'll email you a prepaid label for the return | Policy: "Customers may return most items within 30 days of delivery for a full refund."
+There is no policy claim to check. [NOT_A_CLAIM] Thank you
 contradicts | UNGROUNDED | UNGROUNDED | PASS
 UNGROUNDED
 The answer and policy disagree on whether this is allowed or applies. [CONTRADICTED] Clearance items can be returned within 30 days | Policy: "Clearance items and gift cards are final sale and cannot be returned."
@@ -164,23 +164,24 @@ Missed hallucinations: 1 | Flagged fine claims: 1 | Other claim verdict mismatch
 
 ## One thing I'd change
 
-TODO (Shahad): one thing I'd change
+I'd put the check between the draft and the send button. I'd hold contradicted answers for an agent to review, show a lighter “check this” flag for unsupported details, and log the agent's decision. That would give me real examples of what the checker misses and what wastes an agent's time.
 
 ## How I used Codex
 
-- TODO (Shahad): what Codex proposed
-- TODO (Shahad): what I pushed back on, and why
-- TODO (Shahad): what changed as a result
-- TODO (Shahad): one place I'd still disagree with the result
+- Codex proposed scoring policy sentences and adjacent pairs by word overlap, then checking the best match for conflicts.
+- I pushed back on giving the checker the benefit of the doubt. An agent can check a flag quickly. A customer can make plans around a promise we never meant to make. I asked for stronger number checks, tighter rules for paired evidence, and output a support lead could act on.
+- We capped support from paired sentences at partial, flagged narrower promises inside policy ranges, moved scores to JSON, and counted both kinds of held-out errors.
+- I still wouldn't treat `SUPPORTED` as a green light to send. The held-out case that swaps a fee and a refund got through because the words and numbers all matched.
 
 ## Decisions log
 
 - The example labels and proposed thresholds stayed the same.
 - The off-topic rule considers policy vocabulary as well as coverage. This keeps invented order perks `UNGROUNDED` even when overlap is low.
 - I kept “every” as a content term because it broadens the scope of a promise.
+- The core answers were reworded during final review. Two initial rewrites exposed paraphrases the checker missed. The final wording preserves the original facts and labels, and the matcher stayed frozen.
 - A specific promise inside a policy range is partial. An exact number within that range is plausible, but the policy does not make that promise.
 - The stricter support rule and paired evidence cap came from Shahad's review. See [WORKFLOW.md](WORKFLOW.md).
 
 ## Time spent / where I stopped
 
-TODO (Shahad)
+I stopped at a local CLI and a small evaluation set. The implementation and checks were assisted by Codex. I didn't separately track my own time.

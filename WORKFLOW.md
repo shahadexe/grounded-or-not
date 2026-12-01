@@ -25,4 +25,8 @@ Two additional tests checked what happens when the answer keeps the same number 
 
 The core was committed after Shahad supplied the local Git identity. Codex added the stretch example labels, verified that the omission and off-topic tests failed before their implementation, and then committed those features and four expected failures. All seven examples passed.
 
-After freezing the matcher at commit `e357f1a`, Codex wrote and labeled three fresh answers. The demo applied Shahad's two error counts. It missed a reversal of the fee and refund, flagged a valid payment paraphrase, and caught a wrong reporting deadline. The matcher was left as measured. The README records the actual runs and limitations.
+After freezing the matcher, Codex wrote and labeled three fresh answers. The demo applied Shahad's two error counts. It missed a reversal of the fee and refund, flagged a valid payment paraphrase, and caught a wrong reporting deadline. The matcher was left as measured. The README records the actual runs and limitations.
+
+## Submission review
+
+Shahad asked Codex to carry out the final review and prepare the submission in his voice. Codex drafted the README from Shahad's feedback, kept the employer generic, reworded the core examples without changing their labels, and ran both commands in PowerShell. Two initial rewrites showed that “keep” and “goes back” can weaken a lexical match. The final examples use clearer wording for those two facts. Codex ran two additional spot checks separately from the held-out set. The thresholds, matcher, and original held-out labels stayed fixed.
